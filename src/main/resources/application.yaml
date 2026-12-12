@@ -2,7 +2,7 @@ spring:
   application:
     name: webFluxWay
   r2dbc:
-    url : r2dbc:postgresql://localhost:5432/postgres
+    url : r2dbc:postgresql://localhost:5432/reactiveway
     username : postgres
     password : root
 
