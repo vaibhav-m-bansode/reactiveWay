@@ -24,7 +24,7 @@ public class UserController {
        return  userService.getUser(id);
     }
 
-    @GetMapping(value = "/" , produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @GetMapping( produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<UserResponse> getAll() {
         return userService.getAllUser()
                 .delayElements(Duration.ofMillis(1000));

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserResponse {
-    int id;
+    Integer id;
     String name;
     String email;
     LocalDateTime created;
