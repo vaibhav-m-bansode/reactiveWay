@@ -1,29 +1,40 @@
 package com.vebmaster.webFluxWay.entity;
 
-import lombok.Builder;
-import lombok.Value;
+import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.relational.core.mapping.Table;
 
 import java.time.LocalDateTime;
 
-@Builder
-@Value
 
+@Data
+@Table("users")
+@NoArgsConstructor
 public class User {
 
-    int id;
+    @Id
+    Integer id;
+
     String name;
     String email;
+
     @CreatedDate
     LocalDateTime created;
+
     @LastModifiedDate
     LocalDateTime updated;
 
     public static UserResponse toUserResponse(User user) {
         return new UserResponse(user.id,user.name,user.email,user.created,user.updated);
-    };
+    }
     public static User fromUserResponse(UserResponse a) {
-        return new User(a.getId(),a.getName(),a.getEmail(),a.getCreated(),a.getUpdated());
+        User user = new User();
+        user.id = a.getId();
+        user.name = a.getName();
+        user.email = a.getEmail();
+
+        return user;
     }
 }

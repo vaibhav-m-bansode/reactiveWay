@@ -4,8 +4,10 @@ import com.vebmaster.webFluxWay.entity.User;
 import com.vebmaster.webFluxWay.entity.UserResponse;
 import com.vebmaster.webFluxWay.repository.UserRepo;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -16,9 +18,10 @@ public class UserService {
     private final UserRepo userRepo;
 
 
-    public Mono<User> getUser(int id) {
+    public Mono<UserResponse> getUser(int id) {
         return userRepo.findById(id)
-                .switchIfEmpty(Mono.defer(() -> Mono.error(new Exception("User not found!"))));
+                .switchIfEmpty(Mono.error( new ResponseStatusException(HttpStatus.NOT_FOUND,"User Not Found")))
+                .map(User::toUserResponse);
     }
 
     public Flux<UserResponse> getAllUser() {
@@ -27,8 +30,13 @@ public class UserService {
     }
 
     public Mono<UserResponse> createUser(UserResponse a) {
-
-        return userRepo.save(User.fromUserResponse(a))
-                .map(User::toUserResponse);
+        User user = User.fromUserResponse(a);
+        user.setId(null);
+        return userRepo.save(user)
+                .map(User::toUserResponse)
+                .onErrorResume(DuplicateKeyException.class,
+                        ex -> Mono.error(
+                                new ResponseStatusException(HttpStatus.CONFLICT,"User Already Exists")
+                        ));
     }
 }
